@@ -17,7 +17,7 @@
                 <a class="ws-currency-option{% if code == wsCurrency %} is-selected{% endif %}"
                    href="{{ queryString({'currency': code}) }}" rel="nofollow"
                    {% if code == wsCurrency %}aria-current="true"{% endif %}>
-                    <span class="ws-currency-code">{{ code }} <span>{{ symbol }}</span></span>
+                    <span class="ws-currency-code">{{ code }}{% if symbol != code %} <span>{{ symbol }}</span>{% endif %}</span>
                     <span class="ws-currency-name">{{ wsText[loop.index] }}</span>
                     <span class="ws-currency-check" aria-hidden="true">{% if code == wsCurrency %}✓{% endif %}</span>
                 </a>
@@ -38,6 +38,12 @@
 .ws-currency-check{position:absolute;right:14px;color:#b52a3e;font-weight:700}
 .ws-current-currency{border-left:1px solid #ccc;padding-left:7px;margin-left:7px;font-size:12px;font-weight:600}
 @media(min-width:768px){.ws-currency-options{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-currency-option{display:block}.ws-currency-name{display:block;margin-top:4px}}
+.ws-mobile-currency{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:transparent;color:#555;font:600 12px inherit;padding:6px;margin-right:4px}
+.ws-currency-dialog{border:0;border-radius:16px 16px 0 0;padding:20px;position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:85dvh;overflow:auto;color:#444;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.ws-currency-dialog::backdrop{background:rgba(0,0,0,.4)}
+.ws-currency-dialog .ws-currency{border:0;margin:0;padding:0}
+.ws-currency-close{float:right;min-width:44px;min-height:44px;border:0;background:transparent;font-size:28px;color:#555}
+@media(min-width:992px){.ws-mobile-currency{display:none}}
 </style>
 <script>
 (function(){
@@ -46,6 +52,31 @@
         var template=document.getElementById('ws-currency-template');
         if(!panel||!template||document.querySelector('.ws-currency'))return;
         panel.parentNode.appendChild(template.content.cloneNode(true));
+        var mobileTools=document.querySelector('header .d-flex.d-lg-none');
+        if(mobileTools){
+            var dialog=document.createElement('dialog');
+            dialog.className='ws-currency-dialog';
+            dialog.setAttribute('aria-label',{{ wsText[0] | json_encode | raw }});
+            var close=document.createElement('button');
+            close.type='button';
+            close.className='ws-currency-close';
+            close.textContent='×';
+            close.setAttribute('aria-label',{{ trans('Ceres::Template.closeIcon') | json_encode | raw }});
+            dialog.appendChild(close);
+            dialog.appendChild(template.content.cloneNode(true));
+            document.body.appendChild(dialog);
+            var mobileButton=document.createElement('button');
+            mobileButton.type='button';
+            mobileButton.className='ws-mobile-currency';
+            mobileButton.textContent={{ wsCurrency | json_encode | raw }};
+            mobileButton.setAttribute('aria-label',{{ wsText[0] | json_encode | raw }});
+            mobileButton.setAttribute('aria-haspopup','dialog');
+            mobileTools.insertBefore(mobileButton,mobileTools.firstChild);
+            mobileButton.addEventListener('click',function(){dialog.showModal();});
+            close.addEventListener('click',function(){dialog.close();});
+            dialog.addEventListener('click',function(event){if(event.target===dialog){var rect=dialog.getBoundingClientRect();if(event.clientY<rect.top)dialog.close();}});
+            dialog.addEventListener('close',function(){mobileButton.focus();});
+        }
         var trigger=document.querySelector('a[href="#countrySettings"]');
         if(trigger){
             trigger.setAttribute('aria-label',{{ wsText[4] | json_encode | raw }});
