@@ -15,6 +15,9 @@ class ThemeServiceProvider extends TemplateServiceProvider
         $this->overrideTemplate('Ceres::PageDesign.PageDesign', 'Waldorfshop8::PageDesign.PageDesign');
         $this->overrideTemplate('Waldorfshop7::PageDesign.PageDesign', 'Waldorfshop8::PageDesign.PageDesign');
 
+        $this->overrideTemplate('Ceres::PageDesign.Partials.Header.Header', 'Waldorfshop8::PageDesign.Partials.Header.Header');
+        $this->overrideTemplate('Waldorfshop7::PageDesign.Partials.Header.Header', 'Waldorfshop8::PageDesign.Partials.Header.Header');
+
         /** @var ResultFieldTemplate $resultFields */
         $resultFields = pluginApp(ResultFieldTemplate::class);
         $resultFields->setTemplates([
