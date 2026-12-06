@@ -45,3 +45,65 @@
         ></mobile-navigation>
     </lazy-hydrate>
 </div>
+
+{% set wsCurrency = services.checkout.getCurrencyData().name %}
+{% set wsLanguage = lang | slice(0, 2) %}
+{% set wsLabels = {
+    de: ['Währung', 'Euro', 'Schweizer Franken', 'Britisches Pfund', 'Sprache und Währung'],
+    en: ['Currency', 'Euro', 'Swiss franc', 'British pound', 'Language and currency'],
+    fr: ['Devise', 'Euro', 'Franc suisse', 'Livre sterling', 'Langue et devise'],
+    it: ['Valuta', 'Euro', 'Franco svizzero', 'Sterlina britannica', 'Lingua e valuta'],
+    es: ['Moneda', 'Euro', 'Franco suizo', 'Libra esterlina', 'Idioma y moneda'],
+    nl: ['Valuta', 'Euro', 'Zwitserse frank', 'Britse pond', 'Taal en valuta']
+} %}
+{% set wsText = wsLabels[wsLanguage] | default(wsLabels.en) %}
+<template id="ws-currency-template">
+    <section class="ws-currency" aria-label="{{ wsText[0] }}">
+        <strong class="ws-currency-title">{{ wsText[0] }}</strong>
+        <div class="ws-currency-options">
+            {% for code, symbol in {'EUR': '€', 'CHF': 'CHF', 'GBP': '£'} %}
+                <a class="ws-currency-option{% if code == wsCurrency %} is-selected{% endif %}"
+                   href="{{ queryString({'currency': code}) }}" rel="nofollow"
+                   {% if code == wsCurrency %}aria-current="true"{% endif %}>
+                    <span class="ws-currency-code">{{ code }} <span>{{ symbol }}</span></span>
+                    <span class="ws-currency-name">{{ wsText[loop.index] }}</span>
+                    <span class="ws-currency-check" aria-hidden="true">{% if code == wsCurrency %}✓{% endif %}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+</template>
+<style>
+.ws-currency{border-top:1px solid #dedbd8;margin-top:12px;padding-top:16px}
+.ws-currency-title{display:block;margin-bottom:12px;color:#444}
+.ws-currency-options{display:grid;grid-template-columns:1fr;gap:8px}
+.ws-currency-option{position:relative;display:flex;align-items:center;min-height:56px;padding:12px 40px 12px 14px;border:1px solid #d5d2ce;border-radius:6px;color:#444!important;background:#fff;text-decoration:none!important;gap:12px}
+.ws-currency-option:hover,.ws-currency-option:focus-visible{border-color:#b52a3e;outline:2px solid #b52a3e;outline-offset:2px}
+.ws-currency-option.is-selected{border-color:#b52a3e;background:#fbf5f2}
+.ws-currency-code{font-weight:600;min-width:76px}
+.ws-currency-code>span{font-weight:400;margin-left:4px}
+.ws-currency-name{font-size:.875rem}
+.ws-currency-check{position:absolute;right:14px;color:#b52a3e;font-weight:700}
+.ws-current-currency{border-left:1px solid #ccc;padding-left:7px;margin-left:7px;font-size:12px;font-weight:600}
+@media(min-width:768px){.ws-currency-options{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-currency-option{display:block}.ws-currency-name{display:block;margin-top:4px}}
+</style>
+<script>
+(function(){
+    function mountCurrency(){
+        var panel=document.querySelector('#countrySettings .language-settings');
+        var template=document.getElementById('ws-currency-template');
+        if(!panel||!template||document.querySelector('.ws-currency'))return;
+        panel.parentNode.appendChild(template.content.cloneNode(true));
+        var trigger=document.querySelector('a[href="#countrySettings"]');
+        if(trigger){
+            trigger.setAttribute('aria-label',{{ wsText[4] | json_encode | raw }});
+            var badge=document.createElement('span');
+            badge.className='ws-current-currency';
+            badge.textContent={{ wsCurrency | json_encode | raw }};
+            trigger.appendChild(badge);
+        }
+    }
+    if(document.readyState==='complete')mountCurrency();
+    else window.addEventListener('load',mountCurrency,{once:true});
+})();
+</script>
