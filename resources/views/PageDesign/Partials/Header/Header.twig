@@ -9,14 +9,7 @@
     nl: ['Valuta', 'Euro', 'Zwitserse frank', 'Britse pond', 'Taal en valuta']
 } %}
 {% set wsText = wsLabels[wsLanguage] | default(wsLabels.en) %}
-{% set wsCurrencyCountries = {} %}
-{% for country in services.country.getActiveCountriesList() %}
-    {% if country.isoCode2 == 'CH' %}
-        {% set wsCurrencyCountries = wsCurrencyCountries | merge({'CHF': country.id}) %}
-    {% elseif country.isoCode2 == 'GB' %}
-        {% set wsCurrencyCountries = wsCurrencyCountries | merge({'GBP': country.id}) %}
-    {% endif %}
-{% endfor %}
+{% set wsCurrencyCountries = {'CHF': 4, 'GBP': 12} %}
 <template id="ws-currency-template">
     <section class="ws-currency" aria-label="{{ wsText[0] }}">
         <strong class="ws-currency-title">{{ wsText[0] }}</strong>
