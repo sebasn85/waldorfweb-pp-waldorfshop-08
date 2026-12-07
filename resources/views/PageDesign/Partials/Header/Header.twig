@@ -9,7 +9,7 @@
     nl: ['Valuta', 'Euro', 'Zwitserse frank', 'Britse pond', 'Taal en valuta']
 } %}
 {% set wsText = wsLabels[wsLanguage] | default(wsLabels.en) %}
-{% set wsCurrencyCountries = {'CHF': 4, 'GBP': 12} %}
+{% set wsCurrencyCountries = {'EUR': 1, 'CHF': 4, 'GBP': 12} %}
 <template id="ws-currency-template">
     <section class="ws-currency" aria-label="{{ wsText[0] }}">
         <strong class="ws-currency-title">{{ wsText[0] }}</strong>
