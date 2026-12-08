@@ -16,7 +16,7 @@
         <div class="ws-currency-options">
             {% for code, symbol in {'EUR': '€', 'CHF': 'CHF', 'GBP': '£'} %}
                 <a class="ws-currency-option{% if code == wsCurrency %} is-selected{% endif %}"
-                   href="{{ queryString({'currency': code, 'ShipToCountry': wsCurrencyCountries[code] | default(null)}) }}" rel="nofollow"
+                   href="{{ queryString({'currency': code, 'ShipToCountry': wsCurrencyCountries[code] | default(null), 'wsCurrencyReload': '1'}) }}" rel="nofollow"
                    {% if code == wsCurrency %}aria-current="true"{% endif %}>
                     <span class="ws-currency-code">{{ code }}{% if symbol != code %} <span>{{ symbol }}</span>{% endif %}</span>
                     <span class="ws-currency-name">{{ wsText[loop.index] }}</span>
@@ -48,6 +48,16 @@
 </style>
 <script>
 (function(){
+    // Finalize a currency/country switch with one clean request using the saved session.
+    var currencyNavigation = new URL(window.location.href);
+    if (currencyNavigation.searchParams.get('wsCurrencyReload') === '1') {
+        currencyNavigation.searchParams.delete('wsCurrencyReload');
+        currencyNavigation.searchParams.delete('currency');
+        currencyNavigation.searchParams.delete('ShipToCountry');
+        window.location.replace(currencyNavigation.toString());
+        return;
+    }
+
     function mountCurrency(){
         var panel=document.querySelector('#countrySettings .language-settings');
         var template=document.getElementById('ws-currency-template');
